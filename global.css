@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Desktop: center the app in a phone-sized frame (390px viewport) */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #d8f3dc;
+}
+
+#root {
+  max-width: 430px;
+  margin: 0 auto;
+  background: #f1f7f2;
+  box-shadow: 0 0 0 1px rgba(8, 28, 21, 0.08), 0 18px 60px rgba(8, 28, 21, 0.35);
+}
+
+@media (max-width: 430px) {
+  #root {
+    max-width: none;
+    box-shadow: none;
+  }
+  body {
+    background: #f1f7f2;
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "CampusOs",
+    "slug": "campusos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "campusos",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1B4332"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.campusos.organizer"
+    },
+    "android": {
+      "package": "app.campusos.organizer",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CampusOs needs access to your photos so you can set a profile picture.",
+          "cameraPermission": "CampusOs needs camera access so you can take a profile picture."
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}
