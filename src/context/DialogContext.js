@@ -13,7 +13,7 @@ function DialogSheet({ config, onSelect }) {
     <Modal visible transparent animationType="fade" onRequestClose={() => onSelect(null)}>
       <Pressable className="flex-1 items-end justify-end bg-ink/45" onPress={() => onSelect(null)}>
         <View className="w-full rounded-t-3xl bg-cream pb-8 pt-3">
-          <View className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line/30" />
+          <View className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line/70" />
 
           {!!config.title && (
             <Text className="px-6 text-center font-bold text-[17px] text-ink">{config.title}</Text>
@@ -30,7 +30,7 @@ function DialogSheet({ config, onSelect }) {
                 key={option.key}
                 onPress={() => onSelect(option.key)}
                 className={[
-                  'mb-2 items-center rounded-2xl border-2 py-4 active:opacity-70',
+                  'mb-2 items-center rounded-2xl border py-4 active:opacity-70',
                   option.style === 'destructive'
                     ? 'bg-danger/5 border-danger/30'
                     : 'bg-sagebg border-line',

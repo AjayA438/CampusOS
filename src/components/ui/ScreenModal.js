@@ -51,7 +51,7 @@ export default function ScreenModal({
             </Pressable>
           </View>
 
-          <View className="mx-auto mb-3 h-1.5 w-12 rounded-full" style={{ backgroundColor: t.line + '33' }} />
+          <View className="mx-auto mb-3 h-1.5 w-12 rounded-full" style={{ backgroundColor: t.line }} />
 
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}

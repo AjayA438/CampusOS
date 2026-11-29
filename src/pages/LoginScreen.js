@@ -126,11 +126,11 @@ export default function LoginScreen() {
 
           {/* card */}
           <View
-            className="rounded-3xl border-[3px] border-line bg-cream p-5"
+            className="rounded-3xl border border-line bg-cream p-5"
             style={{ shadowColor: '#081C15', shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 5 }}
           >
             {/* tabs */}
-            <View className="mb-5 flex-row rounded-full border-2 border-line bg-sagebg p-1">
+            <View className="mb-5 flex-row rounded-full border border-line bg-sagebg p-1">
               {['login', 'register'].map((key) => (
                 <Pressable
                   key={key}
@@ -197,7 +197,7 @@ export default function LoginScreen() {
                 />
 
                 {/* demo accounts hint */}
-                <View className="mt-5 rounded-2xl border-2 border-dashed border-line/50 bg-butter/50 p-3.5">
+                <View className="mt-5 rounded-2xl border border-dashed border-line/70 bg-butter/50 p-3.5">
                   <Text className="mb-2 text-center text-[12px] font-bold uppercase tracking-wide text-ink">
                     Demo accounts — tap to fill
                   </Text>
@@ -207,7 +207,7 @@ export default function LoginScreen() {
                       onPress={() => fillDemo(account)}
                       accessibilityRole="button"
                       accessibilityLabel={`Fill ${account.label} demo credentials`}
-                      className="mb-2 flex-row items-center rounded-xl border-2 border-line bg-cream px-3 py-2.5 last:mb-0 active:opacity-80"
+                      className="mb-2 flex-row items-center rounded-xl border border-line bg-cream px-3 py-2.5 last:mb-0 active:opacity-80"
                     >
                       <account.icon size={17} color="#1B4332" />
                       <View className="ml-2.5 flex-1">
@@ -278,10 +278,10 @@ export default function LoginScreen() {
                       onPress={() => setRole(option.key)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: role === option.key }}
-                      className={`mr-2 flex-1 flex-row items-center justify-center rounded-2xl border-2 py-3 ${
+                      className={`mr-2 flex-1 flex-row items-center justify-center rounded-2xl border py-3 ${
                         role === option.key
                           ? 'border-line bg-forest'
-                          : 'border-line/40 bg-sagebg'
+                          : 'border-line/70 bg-sagebg'
                       }`}
                     >
                       <option.icon

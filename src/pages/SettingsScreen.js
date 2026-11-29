@@ -96,10 +96,10 @@ export default function SettingsScreen({ navigation }) {
   const Row = ({ icon: Icon, label, value, onPress, right }) => (
     <Pressable
       onPress={onPress}
-      disabled={!onPress}
+      disabled={!onPress && right === undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="flex-row items-center border-b border-line/20 px-4 py-4 active:bg-sagebg"
+      className="flex-row items-center border-b border-line/70 px-4 py-4 active:bg-sagebg"
       style={{ opacity: onPress ? 1 : 1 }}
     >
       <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: '#F1F7F2' }}>
@@ -127,19 +127,19 @@ export default function SettingsScreen({ navigation }) {
     >
       <View className="px-4 pt-5">
         {/* account */}
-        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: '#1B4332' }}>
+        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: isDark ? '#74C69D' : '#1B4332' }}>
           Account
         </Text>
-        <View className="mb-6 overflow-hidden rounded-3xl border-2 border-line" style={{ backgroundColor: t.card }}>
+        <View className="mb-6 overflow-hidden rounded-3xl border border-line" style={{ backgroundColor: t.card }}>
           <Row icon={User} label="Edit profile" onPress={() => navigation.navigate('Profile', { edit: true })} />
           <Row icon={KeyRound} label="Change password" onPress={openPassword} />
         </View>
 
         {/* appearance */}
-        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: '#1B4332' }}>
+        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: isDark ? '#74C69D' : '#1B4332' }}>
           Appearance
         </Text>
-        <View className="mb-6 overflow-hidden rounded-3xl border-2 border-line" style={{ backgroundColor: t.card }}>
+        <View className="mb-6 overflow-hidden rounded-3xl border border-line" style={{ backgroundColor: t.card }}>
           <Row
             icon={Palette}
             label="Dark theme"
@@ -169,15 +169,15 @@ export default function SettingsScreen({ navigation }) {
         </View>
 
         {/* data */}
-        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: '#1B4332' }}>
+        <Text className="mb-2 text-[13px] font-bold uppercase tracking-wide" style={{ color: isDark ? '#74C69D' : '#1B4332' }}>
           Data
         </Text>
-        <View className="mb-6 overflow-hidden rounded-3xl border-2 border-line" style={{ backgroundColor: t.card }}>
+        <View className="mb-6 overflow-hidden rounded-3xl border border-line" style={{ backgroundColor: t.card }}>
           <Row icon={RotateCcw} label="Reset demo data" onPress={doReset} />
         </View>
 
         {/* session */}
-        <View className="overflow-hidden rounded-3xl border-2 border-line" style={{ backgroundColor: t.card }}>
+        <View className="overflow-hidden rounded-3xl border border-line" style={{ backgroundColor: t.card }}>
           <Pressable
             onPress={doLogout}
             accessibilityRole="button"

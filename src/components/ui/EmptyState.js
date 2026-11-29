@@ -7,7 +7,7 @@ export default function EmptyState({ icon: Icon, title, message, children }) {
   const { t } = useTheme();
   return (
     <View
-      className="items-center rounded-3xl border-2 border-dashed px-6 py-8"
+      className="items-center rounded-3xl border border-dashed px-6 py-8"
       style={{ borderColor: t.line + '44', backgroundColor: t.card + 'CC' }}
     >
       {!!Icon && (

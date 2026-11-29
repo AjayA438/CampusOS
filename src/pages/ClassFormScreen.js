@@ -78,7 +78,7 @@ export default function ClassFormScreen({ navigation, route }) {
       <View className="px-4 pt-6">
         {!loaded ? null : (
           <View
-            className="rounded-3xl border-2 border-line p-5"
+            className="rounded-3xl border border-line p-5"
             style={{ backgroundColor: '#FFFFFF' }}
           >
             <Text className="mb-4 text-[15px] font-bold text-forest">

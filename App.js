@@ -1,3 +1,35 @@
+/**
+ * ============================================================================
+ *  CAMPUSOS — FILE 2 OF 12: THE PROVIDER "ONION"
+ * ============================================================================
+ *
+ *  PLAIN ENGLISH: This file wraps the whole app in layers of "providers".
+ *  A Provider is just a React component that makes something available to
+ *  EVERY component underneath it — without passing props down by hand.
+ *
+ *  ANALOGY — getting dressed in layers:
+ *    You put on clothes in an order, and each layer serves everyone outside.
+ *    Here the app puts on layers in this exact order (OUTSIDE → IN):
+ *
+ *    ┌─ GestureHandlerRootView ── lets every child use swipe gestures
+ *    │ ┌─ SafeAreaProvider ────── keeps UI away from notches/camera holes
+ *    │ │ ┌─ ThemeProvider ─────── gives colors (light/dark) to all screens
+ *    │ │ │ ┌─ AuthProvider ────── gives { user, login, logout } to all
+ *    │ │ │ │ ┌─ DialogProvider ── gives confirm/alert dialogs to all
+ *    │ │ │ │ │
+ *    │ │ │ │ │   <RootNavigator />  ← THE ACTUAL APP (screens)
+ *    │ │ │ │ │   <Toast />          ← pop-up messages
+ *    │ │ │ │ └─────────────────────
+ *
+ *  WHY NESTING MATTERS: the order is not random. AuthProvider sits INSIDE
+ *  ThemeProvider because auth screens render with theme colors. DialogProvider
+ *  is innermost so dialogs can use auth (e.g. "log out?" needs the user).
+ *  If you swap layers, something deeper loses access to what it needs.
+ *
+ *  ALSO HERE: font loading. The app uses the Poppins font; until it's loaded
+ *  we show a spinner instead of the app, so users never see unstyled text
+ *  flash on screen (the "FOUT" problem).
+ */
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -21,7 +53,7 @@ import RootNavigator from './src/navigation/RootNavigator';
 /** Cream toast card with a coloured accent dot (design palette). */
 function ToastCard({ text1, text2, dotColor, ringColor }) {
   return (
-    <View className="mx-4 w-[92%] flex-row items-center rounded-2xl border-2 border-line bg-cream px-4 py-3 shadow-soft">
+    <View className="mx-4 w-[92%] flex-row items-center rounded-2xl border border-line bg-cream px-4 py-3 shadow-soft">
       <View
         className="h-9 w-9 items-center justify-center rounded-full"
         style={{ backgroundColor: ringColor }}
@@ -51,6 +83,8 @@ const toastConfig = {
 };
 
 export default function App() {
+  // Load 4 weights of Poppins (regular → bold). useFonts returns
+  // [fontsLoaded, error]. fontsLoaded === false means "keep waiting".
   const [fontsLoaded] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,
@@ -58,6 +92,8 @@ export default function App() {
     Poppins_700Bold,
   });
 
+  // Gate: don't render ANY app UI until fonts are ready.
+  // (A plain <View> spinner — this code runs before the providers exist.)
   if (!fontsLoaded) {
     return (
       <View className="flex-1 items-center justify-center bg-sagebg">
@@ -66,6 +102,11 @@ export default function App() {
     );
   }
 
+  // ── THE PROVIDER ONION (outer → inner). Each layer adds a superpower
+  //    that every screen below can use via a custom hook:
+  //      ThemeProvider  → useTheme()   (colors)
+  //      AuthProvider   → useAuth()    (user, login, logout)
+  //      DialogProvider → useDialog()  (confirm boxes, alerts)
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -74,7 +115,10 @@ export default function App() {
             <DialogProvider>
               <View className="flex-1 bg-sagebg">
                 <StatusBar style="dark" backgroundColor="#FFFFFF" />
+                {/* The real app: decides Login vs main tabs (file 7) */}
                 <RootNavigator />
+                {/* Global toast system — any screen can call
+                    toast('Saved!') via src/utils/toast.js */}
                 <Toast
                   position="top"
                   topOffset={60}

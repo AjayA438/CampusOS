@@ -162,7 +162,7 @@ export default function ScheduleScreen({ navigation }) {
       title="Schedule"
       onMenu={() => navigation.openDrawer()}
       onAvatar={() => navigation.navigate('Profile')}
-      fab={<FAB actions={fabActions} bottomOffset={96} />}
+      fab={<FAB actions={fabActions} />}
     >
       <View className="px-4 pt-5">
         {loading ? (
@@ -170,7 +170,7 @@ export default function ScheduleScreen({ navigation }) {
         ) : (
           <>
             {/* month header */}
-            <View className="flex-row items-center justify-between rounded-2xl border-2 border-line bg-forest px-2 py-3">
+            <View className="flex-row items-center justify-between rounded-2xl border border-line bg-forest px-2 py-3">
               <Pressable
                 onPress={() => shiftMonthBy(-1)}
                 accessibilityRole="button"
@@ -193,7 +193,7 @@ export default function ScheduleScreen({ navigation }) {
             </View>
 
             {/* week strip */}
-            <View className="mt-3 overflow-hidden rounded-3xl border-2 border-line bg-white">
+            <View className="mt-3 overflow-hidden rounded-3xl border border-line bg-white">
               <View className="flex-row items-center border-b-2 border-line">
                 <Pressable
                   onPress={() => shiftWeekBy(-1)}
@@ -238,9 +238,9 @@ export default function ScheduleScreen({ navigation }) {
                       accessibilityRole="button"
                       accessibilityLabel={`Select ${shortLabel(iso)}`}
                       accessibilityState={{ selected: isSelected }}
-                      className="mx-0.5 flex-1 items-center rounded-xl border-2 py-1.5"
+                      className="mx-0.5 flex-1 items-center rounded-xl border py-1.5"
                       style={{
-                        borderColor: isSelected ? '#0F172A' : 'transparent',
+                        borderColor: isSelected ? '#2D6A4F' : 'transparent',
                         backgroundColor: isSelected ? '#F1F7F2' : 'transparent',
                       }}
                     >
@@ -251,7 +251,7 @@ export default function ScheduleScreen({ navigation }) {
                         {d.getDate()}
                       </Text>
                       <View
-                        className="mt-1 h-6 w-full rounded-md border border-line/30"
+                        className="mt-1 h-6 w-full rounded-md border border-line/70"
                         style={{ backgroundColor: dayStyle(iso) }}
                       />
                     </Pressable>
@@ -269,7 +269,7 @@ export default function ScheduleScreen({ navigation }) {
               ].map((item) => (
                 <View key={item.label} className="mr-4 flex-row items-center">
                   <View
-                    className="h-3.5 w-3.5 rounded border border-line/40"
+                    className="h-3.5 w-3.5 rounded border border-line/70"
                     style={{ backgroundColor: item.c }}
                   />
                   <Text className="ml-1.5 text-[11.5px] font-semibold text-muted">
@@ -299,7 +299,7 @@ export default function ScheduleScreen({ navigation }) {
                       onPress={() => navigation.navigate('ClassDetail', { classId: cls.id })}
                       accessibilityRole="button"
                       accessibilityLabel={`Open ${cls.courseName}`}
-                      className="mb-3 flex-row items-center rounded-2xl border-2 border-line px-4 py-3 active:opacity-90"
+                      className="mb-3 flex-row items-center rounded-2xl border border-line px-4 py-3 active:opacity-90"
                       style={{ backgroundColor: '#B7E4C7' }}
                     >
                       <DoorOpen size={18} color="#0F172A" />
@@ -321,7 +321,7 @@ export default function ScheduleScreen({ navigation }) {
                     return (
                       <View
                         key={task.id}
-                        className="mb-3 flex-row items-center rounded-2xl border-2 border-line px-4 py-3"
+                        className="mb-3 flex-row items-center rounded-2xl border border-line px-4 py-3"
                         style={{ backgroundColor: '#FFFFFF' }}
                       >
                         <View
@@ -339,7 +339,7 @@ export default function ScheduleScreen({ navigation }) {
                           {task.title}
                         </Text>
                         {badge && (
-                          <View className="ml-2 rounded-full border-2 border-line bg-white px-2.5 py-1">
+                          <View className="ml-2 rounded-full border border-line bg-white px-2.5 py-1">
                             <Text
                               className="text-[11.5px] font-bold"
                               style={{ color: badge.late ? '#DC2626' : '#0F172A' }}
@@ -390,7 +390,7 @@ export default function ScheduleScreen({ navigation }) {
                 onPress={() => setTaskDraft((p) => ({ ...p, classId: '' }))}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: !taskDraft.classId }}
-                className="mb-2 mr-2 rounded-full border-2 border-line px-3.5 py-2"
+                className="mb-2 mr-2 rounded-full border border-line px-3.5 py-2"
                 style={{ backgroundColor: !taskDraft.classId ? '#1B4332' : '#FFFFFF' }}
               >
                 <Text
@@ -406,7 +406,7 @@ export default function ScheduleScreen({ navigation }) {
                   onPress={() => setTaskDraft((p) => ({ ...p, classId: cls.id }))}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: taskDraft.classId === cls.id }}
-                  className="mb-2 mr-2 rounded-full border-2 border-line px-3.5 py-2"
+                  className="mb-2 mr-2 rounded-full border border-line px-3.5 py-2"
                   style={{
                     backgroundColor:
                       taskDraft.classId === cls.id ? '#1B4332' : '#FFFFFF',

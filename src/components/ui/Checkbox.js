@@ -13,11 +13,11 @@ export default function Checkbox({ checked, onToggle, label, themeText }) {
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={label || 'Toggle complete'}
-      className="items-center justify-center rounded-full border-2 active:opacity-70"
+      className="items-center justify-center rounded-full border active:opacity-70"
       style={{
         width: 30,
         height: 30,
-        borderColor: '#0F172A',
+        borderColor: '#B7E4C7',
         backgroundColor: checked ? '#1B4332' : '#FFFFFF',
       }}
     >

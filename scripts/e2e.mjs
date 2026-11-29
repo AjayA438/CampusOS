@@ -4,8 +4,8 @@
  * no puppeteer/playwright needed).
  *
  * Flow: boot (fresh profile → login screen) → demo chip → Sign in
- *       → Dashboard → Calendar tab → Classes tab → drawer → Settings
- *       → change-password modal
+ *       → Dashboard → drawer → Schedule → drawer → Classroom
+ *       → drawer → Settings → change-password modal
  *
  * Usage:
  *   npm run test:e2e              (auto-serves dist/ on :8090 if needed)
@@ -236,15 +236,22 @@ async function main() {
   ok(await onScreen('Edit your latest note'), 'Notes card is tappable');
 
   console.log('\nE2E · navigation');
-  ok((await click('Calendar schedule')) === true, 'Calendar tab tapped');
+  // No bottom tab bar — the drawer (burger) is the only navigation:
+  // open the menu, tap the destination, menu auto-closes on navigate.
+  ok((await click('Open menu')) === true, 'drawer opened from dashboard');
+  await sleep(900);
+  ok((await click('Schedule')) === true, 'Schedule menu item tapped');
   await sleep(1500);
+  ok(!(await onScreen('Settings')), 'drawer auto-closed after navigating');
   t = await body();
   ok(has(t, 'mon') && has(t, 'sun'), 'Mon–Sun week strip renders');
   ok(has(t, 'class day') && has(t, 'weekend'), 'legend swatches render');
   ok(/january|february|march|april|may|june|july|august|september|october|november|december/.test(t),
     'month header renders');
 
-  ok((await click('Classes')) === true, 'Classes tab tapped');
+  ok((await click('Open menu')) === true, 'drawer reopened from schedule');
+  await sleep(900);
+  ok((await click('Classroom')) === true, 'Classroom menu item tapped');
   await sleep(1500);
   t = await body();
   ok(has(t, 'join class'), 'Classroom shows student Join action');

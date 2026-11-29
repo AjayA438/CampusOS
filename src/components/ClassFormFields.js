@@ -60,7 +60,7 @@ export default function ClassFormFields({ form, setForm, errors }) {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: active }}
               accessibilityLabel={day.label}
-              className="mb-2 mr-2 rounded-full border-2 border-line px-3.5 py-2 active:opacity-80"
+              className="mb-2 mr-2 rounded-full border border-line px-3.5 py-2 active:opacity-80"
               style={{ backgroundColor: active ? '#B7E4C7' : '#FFFFFF' }}
             >
               <Text

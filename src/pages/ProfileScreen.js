@@ -129,7 +129,7 @@ export default function ProfileScreen({ navigation, route }) {
       <View className="px-4 pt-5">
         {/* hero card */}
         <View
-          className="items-center rounded-3xl border-2 border-line px-5 pb-6 pt-8"
+          className="items-center rounded-3xl border border-line px-5 pb-6 pt-8"
           style={{ backgroundColor: '#1B4332' }}
         >
           {/* arched avatar */}
@@ -156,7 +156,7 @@ export default function ProfileScreen({ navigation, route }) {
               )}
             </View>
             <View
-              className="absolute -bottom-1 -right-1 rounded-full border-2 border-cream bg-butter p-2"
+              className="absolute -bottom-1 -right-1 rounded-full border border-cream bg-butter p-2"
               style={{ shadowColor: '#081C15', shadowOpacity: 0.3, shadowRadius: 6, elevation: 4 }}
             >
               <Camera size={15} color="#0F172A" />
@@ -174,7 +174,7 @@ export default function ProfileScreen({ navigation, route }) {
           </Text>
 
           {/* role badge */}
-          <View className="mt-2 flex-row items-center rounded-full border-2 border-cream px-3 py-1">
+          <View className="mt-2 flex-row items-center rounded-full border border-cream px-3 py-1">
             <BadgeCheck size={13} color="#FFFFFF" />
             <Text className="ml-1.5 text-[12px] font-bold uppercase text-cream">
               {user?.role === 'faculty' ? 'Faculty' : 'Student'}

@@ -1,13 +1,59 @@
 /**
- * Auth service — login / register / session / profile / password.
- * All persistence goes through storage.js (API-swappable).
+ * ============================================================================
+ *  CAMPUSOS — FILE 4 OF 12: LOGIN / LOGOUT / THE SESSION
+ * ============================================================================
  *
- * ⚠️ passwordHash uses demo-only hashing (see utils/hash.js). A real
- * backend is required for production.
+ *  PLAIN ENGLISH: This file is the "front desk" of the app. Screens never
+ *  talk to the network themselves — they call login() / register() /
+ *  logout() from here, and this file talks to the server (via api.js).
+ *
+ *  THE LOGIN JOURNEY (the most important function in the project):
+ *
+ *    LoginScreen ──► login({identifier, password})
+ *                        │
+ *                        ├─ 1. POST /api/auth/login  (api.js, file 5)
+ *                        │      server checks the password in the DB
+ *                        │      server replies with { accessToken,
+ *                        │        refreshToken, user }
+ *                        │
+ *                        ├─ 2. persistSession(...)  ← save session
+ *                        │      • always kept in MEMORY (memorySession)
+ *                        │      • ALSO written to localStorage if the
+ *                        │        user ticked "Remember me"
+ *                        │      • setTokens(...) hands the two JWTs to
+ *                        │        api.js so future requests carry them
+ *                        │
+ *                        ├─ 3. mirrorUser(...)      ← keep a local copy
+ *                        │
+ *                        ├─ 4. refreshAll()         ← download classes,
+ *                        │      tasks, notes, announcements so Home isn't
+ *                        │      empty when it renders
+ *                        │
+ *                        └─ 5. return the public user
+ *                              AuthContext sets `user` → app swaps
+ *                              LoginScreen for the main tabs. Done.
+ *
+ *  TWO KINDS OF SESSION:
+ *    memorySession  → lives only in RAM; gone when you close the tab
+ *                     (this is what "Remember me" OFF means)
+ *    read('session')→ persisted in localStorage; survives restarts
+ *                     (only written when remember === true)
+ *    currentSession() returns whichever exists — memory wins.
+ *
+ *  NEVER TRUST THE CLIENT: password lives ONLY on the server. The client
+ *  sends it once over HTTPS-ish local HTTP, and never stores it — only the
+ *  tokens and the "public" profile (see publicUser() below).
+ *
+ *  Talks to the Campus OS API through services/api.js. The session (user +
+ *  tokens) lives in memory; when "Remember me" is on it is also persisted
+ *  through storage.js so the app restores it at boot. Without a connection
+ *  the cached session still restores — mutations then fail with
+ *  `err.offline === true`.
  */
 import { read, write } from './storage';
-import { uid } from '../utils/ids';
-import { hashPassword, verifyPassword } from '../utils/hash';
+import {
+  apiRequest, refreshAll, setTokens, clearTokens,
+} from './api';
 
 /** Session kept in memory when "Remember me" is off (lost on app restart). */
 let memorySession = null;
@@ -18,6 +64,12 @@ function fail(message, field) {
   return err;
 }
 
+/**
+ * Strip a user down to the fields the UI is allowed to see.
+ * WHY: the server user object may contain hashes/roles we don't want to
+ * keep around client-side. This is a whitelist — anything NOT listed here
+ * (password hash!) simply never enters the session.
+ */
 export function publicUser(user) {
   if (!user) return null;
   return {
@@ -43,120 +95,200 @@ export function findUserByField(field, value, excludeId) {
   );
 }
 
-/** Restore the current session at boot (memory first, then persisted). */
+/** Mirror a server user into the local users cache (read helpers + tests). */
+async function mirrorUser(user) {
+  if (!user?.id) return;
+  const users = read('users', []);
+  const idx = users.findIndex((u) => u.id === user.id);
+  await write(
+    'users',
+    idx >= 0 ? users.map((u, i) => (i === idx ? { ...u, ...user } : u)) : [...users, user],
+  );
+}
+
+function currentSession() {
+  return memorySession || read('session', null);
+}
+
+/**
+ * Save the session after a successful login/register.
+ *
+ *   remember ON  → written to localStorage (survives closing the browser)
+ *   remember OFF → memorySession ONLY; refreshing the page = logged out
+ *
+ * setTokens() is the crucial side-effect: it installs the two JWTs inside
+ * api.js (file 5) so EVERY future request automatically sends
+ * `Authorization: Bearer <accessToken>` without screens thinking about it.
+ */
+async function persistSession(session) {
+  memorySession = session;
+  // "Remember me" off → memory only; nothing survives an app restart.
+  await write('session', session.remember ? session : null);
+  setTokens({
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken,
+  });
+}
+
+/** Wipe everything: memory + persisted copy + the tokens inside api.js. */
+async function endSession() {
+  memorySession = null;
+  clearTokens();
+  await write('session', null);
+}
+
+/**
+ * Restore the current session at boot (memory first, then persisted).
+ * Called by AuthContext Phase 3. Returns { user, remember } or null.
+ * A "half session" (e.g. missing tokens) is treated as logged out —
+ * better to force a clean login than to run with broken state.
+ */
 export async function getSession() {
-  const session = memorySession || read('session', null);
-  if (!session || !session.userId) return null;
-  const user = findUserById(session.userId);
-  if (!user) {
-    memorySession = null;
-    await write('session', null);
+  const session = currentSession();
+  if (!session?.userId || !session?.user || !session?.accessToken) {
+    if (session) await endSession(); // legacy/incomplete session → sign out
     return null;
   }
-  return { user: publicUser(user), remember: !!session.remember };
+  setTokens({
+    accessToken: session.accessToken,
+    refreshToken: session.refreshToken,
+  });
+  return { user: publicUser(session.user), remember: !!session.remember };
 }
 
 /** Synchronous session peek (for refreshing the in-memory user after edits). */
 export function getSessionSync() {
-  const session = memorySession || read('session', null);
-  if (!session || !session.userId) return null;
-  const user = findUserById(session.userId);
-  return user ? { user: publicUser(user), remember: !!session.remember } : null;
+  const session = currentSession();
+  if (!session?.userId || !session?.user) return null;
+  return { user: publicUser(session.user), remember: !!session.remember };
 }
 
-/** Login with ID number OR email. */
+/**
+ * SIGN IN — the full round trip (see header diagram).
+ *
+ * Steps: POST credentials → save session+tokens → download all feeds.
+ * The feed download is wrapped in try/catch: if it fails (offline right
+ * after login) we still consider the login successful — the screens will
+ * show empty states instead of crashing.
+ */
 export async function login({ identifier, password, remember }) {
-  const id = String(identifier || '').trim().toLowerCase();
-  const users = read('users', []);
-  const user = users.find(
-    (u) => u.email.toLowerCase() === id || u.idNumber.toLowerCase() === id,
-  );
-  if (!user) throw fail('No account found with that ID or email.', 'identifier');
-  if (!verifyPassword(String(password || ''), user.passwordHash)) {
-    throw fail('Incorrect password. Try again.', 'password');
+  // 1. Send credentials. auth:false = don't attach a Bearer token
+  //    (obviously — we don't have one yet).
+  const data = await apiRequest('/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { identifier, password },
+  });
+
+  // 2. Save the session + install the JWTs into api.js
+  await persistSession({
+    userId: data.user.id,
+    user: data.user,
+    remember: !!remember,
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+  });
+  // 3. Keep a local copy of the profile (for offline read helpers)
+  await mirrorUser(data.user);
+
+  // 4. Pre-load every feed so the Dashboard has data immediately
+  try {
+    await refreshAll();
+  } catch (e) {
+    console.warn('feed refresh after login failed', e);
   }
-  const session = { userId: user.id, remember: !!remember };
-  memorySession = session;
-  await write('session', remember ? session : null);
-  return publicUser(user);
+
+  // 5. Return ONLY the public fields (no tokens — AuthContext just
+  //    needs to know WHO is logged in)
+  return publicUser(data.user);
 }
 
 /** Register a new account. Throws with `.field` for inline errors. */
 export async function register({
   fullName, idNumber, email, password, role, remember = true,
 }) {
-  const users = read('users', []);
-  const idNum = String(idNumber || '').trim();
-  const mail = String(email || '').trim().toLowerCase();
+  const data = await apiRequest('/auth/register', {
+    method: 'POST',
+    auth: false,
+    body: { fullName, email, password, idNumber, role },
+  });
 
-  if (users.some((u) => u.idNumber.toLowerCase() === idNum.toLowerCase())) {
-    throw fail('That ID number is already registered.', 'idNumber');
+  if (!data.accessToken) {
+    // SMTP configured: the account awaits email verification (dev mode
+    // auto-verifies and always returns tokens).
+    throw fail(
+      'Registration successful — check your email to verify your account, then sign in.',
+      'email',
+    );
   }
-  if (users.some((u) => u.email.toLowerCase() === mail)) {
-    throw fail('That email is already registered.', 'email');
+
+  await persistSession({
+    userId: data.user.id,
+    user: data.user,
+    remember: !!remember,
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+  });
+  await mirrorUser(data.user);
+
+  try {
+    await refreshAll();
+  } catch (e) {
+    console.warn('feed refresh after register failed', e);
   }
 
-  const user = {
-    id: uid('user'),
-    idNumber: idNum,
-    name: String(fullName || '').trim(),
-    email: mail,
-    passwordHash: hashPassword(password),
-    role: role === 'faculty' ? 'faculty' : 'student',
-    avatar: null,
-    createdAt: new Date().toISOString(),
-  };
-
-  await write('users', [...users, user]);
-
-  const session = { userId: user.id, remember: !!remember };
-  memorySession = session;
-  await write('session', remember ? session : null);
-  return publicUser(user);
+  return publicUser(data.user);
 }
 
+/**
+ * SIGN OUT.
+ *
+ * Order matters: kill the LOCAL session FIRST, then (optionally) tell the
+ * server. JWTs are "stateless" — the server doesn't track sessions, so
+ * there's nothing to invalidate there; the tokens simply become unused.
+ * That's why the server call is wrapped in try/catch: even if it fails,
+ * the user is still logged out locally.
+ */
 export async function logout() {
-  memorySession = null;
-  await write('session', null);
+  const hadSession = !!(memorySession || read('session', null));
+  await endSession();
+  if (hadSession) {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST' });
+    } catch {
+      // stateless endpoint — the local session is already gone
+    }
+  }
 }
 
-/** Update profile fields (duplicate ID/email checks exclude self). */
+/** Update profile fields (server enforces duplicate ID/email checks). */
 export async function updateProfile(userId, { fullName, idNumber, email, avatar }) {
-  const users = read('users', []);
-  const idx = users.findIndex((u) => u.id === userId);
-  if (idx < 0) throw fail('Account not found.');
+  const body = {};
+  if (fullName !== undefined) body.fullName = fullName;
+  if (idNumber !== undefined) body.idNumber = idNumber;
+  if (email !== undefined) body.email = email;
+  if (avatar !== undefined) body.avatar = avatar;
 
-  const idNum = String(idNumber || '').trim();
-  const mail = String(email || '').trim().toLowerCase();
+  const data = await apiRequest('/users/profile', {
+    method: 'PATCH',
+    body,
+  });
 
-  if (users.some((u, i) => i !== idx && u.idNumber.toLowerCase() === idNum.toLowerCase())) {
-    throw fail('That ID number is already in use.', 'idNumber');
+  const session = currentSession();
+  if (session && session.userId === userId) {
+    const next = { ...session, user: data.user };
+    if (next.remember) await write('session', next);
+    else memorySession = next;
   }
-  if (users.some((u, i) => i !== idx && u.email.toLowerCase() === mail)) {
-    throw fail('That email is already in use.', 'email');
-  }
+  await mirrorUser(data.user);
 
-  const next = [...users];
-  next[idx] = {
-    ...next[idx],
-    name: String(fullName || '').trim(),
-    idNumber: idNum,
-    email: mail,
-    ...(avatar !== undefined ? { avatar } : {}),
-  };
-  await write('users', next);
-  return publicUser(next[idx]);
+  return publicUser(data.user);
 }
 
 /** Change password after verifying the current one. */
 export async function changePassword(userId, { current, next }) {
-  const users = read('users', []);
-  const idx = users.findIndex((u) => u.id === userId);
-  if (idx < 0) throw fail('Account not found.');
-  if (!verifyPassword(String(current || ''), users[idx].passwordHash)) {
-    throw fail('Current password is incorrect.', 'current');
-  }
-  const copy = [...users];
-  copy[idx] = { ...copy[idx], passwordHash: hashPassword(next) };
-  await write('users', copy);
+  await apiRequest('/auth/change-password', {
+    method: 'POST',
+    body: { current, next },
+  });
 }

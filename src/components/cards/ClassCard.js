@@ -17,7 +17,7 @@ export default function ClassCard({ cls, professorName, onPress, onCopyCode, sho
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open ${cls.courseName}`}
-      className="mb-5 overflow-hidden rounded-3xl border-2 border-line active:opacity-95"
+      className="mb-5 overflow-hidden rounded-3xl border border-line active:opacity-95"
       style={{
         backgroundColor: '#1B4332',
         shadowColor: '#081C15',
@@ -29,7 +29,7 @@ export default function ClassCard({ cls, professorName, onPress, onCopyCode, sho
     >
       {/* professor strip */}
       <View
-        className="self-stretch border-b-[2.5px] border-line px-4 py-2.5"
+        className="self-stretch border-b border-line px-4 py-2.5"
         style={{ backgroundColor: '#2D6A4F' }}
       >
         <Text

@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output (regenerate with: npx expo export --platform web)
+dist/
+
+# Secrets — NEVER commit (JWT_SECRET, DB credentials live here)
+.env
+
+# Server runtime files
+server/uploads/
+*.log
+
+# Test/screenshot artifacts
+shots/

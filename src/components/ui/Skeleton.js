@@ -27,7 +27,7 @@ export function SkeletonBlock({ className = '', height = 16, radius = 12 }) {
 /** Skeleton shaped like a task/class card. */
 export function CardSkeleton() {
   return (
-    <View className="mb-4 overflow-hidden rounded-3xl border-2 border-line/30 bg-white/70 p-3">
+    <View className="mb-4 overflow-hidden rounded-3xl border border-line/70 bg-white/70 p-3">
       <SkeletonBlock height={34} radius={17} />
       <SkeletonBlock className="mt-3" height={54} radius={16} />
     </View>

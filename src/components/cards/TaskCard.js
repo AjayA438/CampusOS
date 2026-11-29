@@ -18,7 +18,7 @@ export default function TaskCard({ task, className, professorName, completed, on
     <View className="mb-5">
       {/* header pill */}
       <View
-        className="flex-row items-center justify-between self-start rounded-full border-[2.5px] py-2 pl-3 pr-4"
+        className="flex-row items-center justify-between self-start rounded-full border py-2 pl-3 pr-4"
         style={{
           borderColor: t.line,
           backgroundColor: isPersonal ? '#B7E4C7' : '#FFFFFF',
@@ -53,7 +53,7 @@ export default function TaskCard({ task, className, professorName, completed, on
 
       {/* body */}
       <View
-        className="-mt-2.5 rounded-3xl border-2 border-line px-4 pb-4 pt-5"
+        className="-mt-2.5 rounded-3xl border border-line px-4 pb-4 pt-5"
         style={{ backgroundColor: t.cardAlt, shadowColor: '#081C15', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}
       >
         <View className="flex-row items-start">
@@ -76,7 +76,7 @@ export default function TaskCard({ task, className, professorName, completed, on
         <View className="mt-3 flex-row items-center justify-end">
           {badge && (
             <View
-              className="rounded-full border-2 border-line px-3 py-1"
+              className="rounded-full border border-line px-3 py-1"
               style={{
                 backgroundColor: badge.late ? '#FEE2E2' : completed ? '#F0F7F2' : '#FFFFFF',
               }}

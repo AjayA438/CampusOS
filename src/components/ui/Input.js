@@ -27,7 +27,7 @@ export default function Input({
       <TextInput
         placeholderTextColor="#64748B"
         accessibilityLabel={label}
-        className="rounded-2xl border-2 px-4 py-3.5 text-[15px]"
+        className="rounded-2xl border px-4 py-3.5 text-[15px]"
         style={[
           {
             borderColor: error ? '#DC2626' : t.line + '55',

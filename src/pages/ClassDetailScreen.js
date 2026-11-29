@@ -226,7 +226,7 @@ export default function ClassDetailScreen({ navigation, route }) {
 
             {isFaculty && (
               <View
-                className="mb-4 rounded-2xl border-2 border-line p-3"
+                className="mb-4 rounded-2xl border border-line p-3"
                 style={{ backgroundColor: '#FFFFFF' }}
               >
                 <TextInput
@@ -254,8 +254,8 @@ export default function ClassDetailScreen({ navigation, route }) {
 
             {announcements.length === 0 ? (
               <View
-                className="mb-5 rounded-2xl border-2 border-dashed px-4 py-5"
-                style={{ borderColor: '#0F172A44' }}
+                className="mb-5 rounded-2xl border border-dashed px-4 py-5"
+                style={{ borderColor: '#B7E4C7' }}
               >
                 <Text className="text-center text-[13px] text-muted">
                   No announcements yet.
@@ -284,8 +284,8 @@ export default function ClassDetailScreen({ navigation, route }) {
 
             {tasks.length === 0 ? (
               <View
-                className="mb-5 rounded-2xl border-2 border-dashed px-4 py-5"
-                style={{ borderColor: '#0F172A44' }}
+                className="mb-5 rounded-2xl border border-dashed px-4 py-5"
+                style={{ borderColor: '#B7E4C7' }}
               >
                 <Text className="text-center text-[13px] text-muted">
                   {isFaculty
@@ -303,7 +303,7 @@ export default function ClassDetailScreen({ navigation, route }) {
                 return (
                   <View
                     key={task.id}
-                    className="mb-3 overflow-hidden rounded-2xl border-2 border-line"
+                    className="mb-3 overflow-hidden rounded-2xl border border-line"
                     style={{ backgroundColor: '#FFFFFF' }}
                   >
                     <View className="flex-row items-center px-3.5 py-3">
@@ -411,7 +411,7 @@ export default function ClassDetailScreen({ navigation, route }) {
                                   style={{
                                     backgroundColor: done ? '#1B4332' : '#FFFFFF',
                                     borderWidth: 1,
-                                    borderColor: '#0F172A',
+                                    borderColor: '#B7E4C7',
                                   }}
                                 >
                                   <Text
@@ -455,8 +455,8 @@ export default function ClassDetailScreen({ navigation, route }) {
             {isFaculty ? (
               roster.length === 0 ? (
                 <View
-                  className="rounded-2xl border-2 border-dashed px-4 py-5"
-                  style={{ borderColor: '#0F172A44' }}
+                  className="rounded-2xl border border-dashed px-4 py-5"
+                  style={{ borderColor: '#B7E4C7' }}
                 >
                   <Text className="text-center text-[13px] text-muted">
                     No students yet — share your join code.
@@ -466,7 +466,7 @@ export default function ClassDetailScreen({ navigation, route }) {
                 roster.map((student) => (
                   <View
                     key={student.id}
-                    className="mb-2 flex-row items-center rounded-2xl border-2 border-line/40 px-3.5 py-2.5"
+                    className="mb-2 flex-row items-center rounded-2xl border border-line/70 px-3.5 py-2.5"
                     style={{ backgroundColor: '#FFFFFF' }}
                   >
                     <View className="h-9 w-9 items-center justify-center rounded-full bg-sage">
@@ -489,7 +489,7 @@ export default function ClassDetailScreen({ navigation, route }) {
               )
             ) : (
               <View
-                className="rounded-2xl border-2 border-line px-4 py-4"
+                className="rounded-2xl border border-line px-4 py-4"
                 style={{ backgroundColor: '#B7E4C7' }}
               >
                 <Text className="text-center text-[14px] font-semibold text-ink">

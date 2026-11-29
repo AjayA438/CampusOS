@@ -13,7 +13,7 @@ export default function AnnouncementItem({ item, authorName, canDelete, onDelete
 
   return (
     <View
-      className="mb-3 rounded-2xl border-2 px-4 py-3"
+      className="mb-3 rounded-2xl border px-4 py-3"
       style={{ borderColor: t.line + '55', backgroundColor: t.card }}
     >
       <View className="flex-row items-center justify-between">

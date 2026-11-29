@@ -12,16 +12,30 @@ import { useAuth } from '../context/AuthContext';
 /**
  * Left slide-in drawer: CampusOs wordmark, rule, big menu items, rule,
  * Logout. Tapping an item navigates and closes the drawer.
+ *
+ * WHY AN EXPLICIT closeDrawer(): react-navigation's DrawerRouter only
+ * auto-closes when a NAVIGATE action changes the focused route index.
+ * Two cases slip through:
+ *   • tapping the entry for the screen you're ALREADY on (no change),
+ *   • nested navigation (the old `Main` wrapper — route stayed put).
+ * So every item runs `navigate()` then `closeDrawer()` — the second call
+ * is a no-op if the router already closed it (closing is idempotent).
  */
 export default function DrawerContent({ navigation }) {
   const { t } = useTheme();
   const { confirm } = useDialog();
   const { logout } = useAuth();
 
+  /** Navigate to a drawer route, then always shut the burger menu. */
+  const go = (fn) => {
+    fn();
+    navigation.closeDrawer();
+  };
+
   const items = [
-    { label: 'Dashboard', icon: LayoutDashboard, go: () => navigation.navigate('Main', { screen: 'Home' }) },
-    { label: 'Schedule', icon: CalendarRange, go: () => navigation.navigate('Main', { screen: 'Calendar' }) },
-    { label: 'Classroom', icon: BookOpen, go: () => navigation.navigate('Main', { screen: 'Classes' }) },
+    { label: 'Dashboard', icon: LayoutDashboard, go: () => navigation.navigate('Dashboard') },
+    { label: 'Schedule', icon: CalendarRange, go: () => navigation.navigate('Schedule') },
+    { label: 'Classroom', icon: BookOpen, go: () => navigation.navigate('Classroom') },
     { label: 'Profile', icon: User, go: () => navigation.navigate('Profile') },
     { label: 'Settings', icon: Settings, go: () => navigation.navigate('Settings') },
   ];
@@ -52,7 +66,7 @@ export default function DrawerContent({ navigation }) {
         {items.map((item) => (
           <Pressable
             key={item.label}
-            onPress={item.go}
+            onPress={() => go(item.go)}
             accessibilityRole="button"
             accessibilityLabel={item.label}
             className="flex-row items-center rounded-2xl py-3 pl-1 active:bg-sagebg"

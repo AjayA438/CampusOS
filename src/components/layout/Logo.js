@@ -19,7 +19,7 @@ export default function Logo({ size = 44, onPress, withWordmark }) {
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 2,
-        borderColor: '#0F172A',
+        borderColor: '#B7E4C7',
         overflow: 'hidden',
       }}
     >

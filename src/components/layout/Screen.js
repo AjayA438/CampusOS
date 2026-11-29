@@ -11,7 +11,8 @@ import { todayISO } from '../../utils/dates';
 
 /**
  * Standard page frame: safe-area top, top bar, watermark behind the
- * content, and a scrollable body. Optional `fab` floats above the tab bar.
+ * content, and a scrollable body. Optional `fab` floats above the bottom
+ * edge (there is no bottom tab bar — the drawer is the only navigation).
  */
 export default function Screen({
   title,

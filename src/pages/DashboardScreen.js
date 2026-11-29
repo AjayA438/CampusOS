@@ -111,7 +111,7 @@ export default function DashboardScreen({ navigation }) {
       title="Dashboard"
       onMenu={() => navigation.openDrawer()}
       onAvatar={() => navigation.navigate('Profile')}
-      fab={<FAB actions={fabActions} bottomOffset={96} />}
+      fab={<FAB actions={fabActions} />}
     >
       <View className="px-4 pt-5">
         {loading ? (

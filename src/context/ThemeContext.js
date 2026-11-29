@@ -13,7 +13,7 @@ const LIGHT = {
   cardAlt: '#74C69D',
   text: '#0F172A',
   sub: '#94A3B8',
-  line: '#0F172A',
+  line: '#B7E4C7', // soft mint outlines (was black — borders removed per design pass)
   nav: '#FFFFFF',
   hero: '#1B4332',
   heroAlt: '#2D6A4F',
@@ -29,7 +29,7 @@ const DARK = {
   cardAlt: '#2D6A4F',
   text: '#FFFFFF',
   sub: '#94A3B8',
-  line: '#0F172A',
+  line: '#B7E4C7', // soft mint outlines (was black — borders removed per design pass)
   nav: '#1B4332',
   hero: '#2D6A4F',
   heroAlt: '#2D6A4F',

@@ -64,7 +64,7 @@ export default function FAB({ actions = [], bottomOffset = 28 }) {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
-                className="h-11 w-11 items-center justify-center rounded-full border-2 border-line active:opacity-80"
+                className="h-11 w-11 items-center justify-center rounded-full border border-line active:opacity-80"
                 style={{ backgroundColor: '#74C69D', shadowColor: '#081C15', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 5 }}
               >
                 <action.icon size={20} color="#081C15" strokeWidth={2.5} />
@@ -78,7 +78,7 @@ export default function FAB({ actions = [], bottomOffset = 28 }) {
           accessibilityRole="button"
           accessibilityLabel={open ? 'Close quick actions' : 'Open quick actions'}
           accessibilityState={{ expanded: open }}
-          className="h-16 w-16 items-center justify-center rounded-full border-4 border-line active:opacity-90"
+          className="h-16 w-16 items-center justify-center rounded-full border border-line active:opacity-90"
           style={{
             backgroundColor: '#FFFFFF',
             shadowColor: '#081C15',

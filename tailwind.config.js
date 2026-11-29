@@ -35,7 +35,7 @@ module.exports = {
         card: '#FFFFFF',
         ink: '#0F172A',
         muted: '#94A3B8',
-        line: '#0F172A', // thick outlines / text (mirrors the design's line === ink)
+        line: '#B7E4C7', // soft mint outlines (replaces the old black #0F172A borders)
         danger: '#DC2626',
         warning: '#F59E0B',
       },

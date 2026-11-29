@@ -72,7 +72,7 @@ export default function ScreenHeader({
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Open profile"
-        className="relative items-center justify-center rounded-full border-2 active:opacity-80"
+        className="relative items-center justify-center rounded-full border active:opacity-80"
         style={{
           width: 44,
           height: 44,
@@ -92,7 +92,7 @@ export default function ScreenHeader({
         {dot && (
           <View
             accessibilityLabel={`${alertCount} tasks due`}
-            className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full border-2 px-1"
+            className="absolute -right-1 -top-1 h-5 min-w-5 items-center justify-center rounded-full border px-1"
             style={{
               backgroundColor: '#DC2626',
               borderColor: t.bar,

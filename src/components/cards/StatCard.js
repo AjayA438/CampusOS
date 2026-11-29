@@ -5,7 +5,7 @@ import { View, Text } from 'react-native';
 export default function StatCard({ value, label, tint }) {
   return (
     <View
-      className="flex-1 items-center justify-between rounded-2xl border-2 border-line px-2 py-4"
+      className="flex-1 items-center justify-between rounded-2xl border border-line px-2 py-4"
       style={{ backgroundColor: tint || '#FFFFFF', minHeight: 96 }}
     >
       <Text

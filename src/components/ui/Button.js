@@ -19,11 +19,11 @@ export default function Button({
 
   const variants = {
     primary: 'bg-forest',
-    outline: 'bg-transparent border-2 border-line',
+    outline: 'bg-transparent border border-line',
     ghost: 'bg-sagebg',
     danger: 'bg-danger',
-    light: 'bg-white border-2 border-line',
-    butter: 'bg-butter border-2 border-line',
+    light: 'bg-white border border-line',
+    butter: 'bg-butter border border-line',
   };
 
   const textColors = {

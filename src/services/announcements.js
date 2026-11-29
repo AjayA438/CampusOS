@@ -1,6 +1,10 @@
-/** Class announcements service (faculty post, owners delete). */
+/**
+ * Class announcements service (faculty post; author or class faculty delete).
+ * Server-backed — the feed only contains announcements of classes the
+ * signed-in user belongs to.
+ */
 import { read, write } from './storage';
-import { uid } from '../utils/ids';
+import { apiRequest } from './api';
 
 function fail(message) {
   return new Error(message);
@@ -15,22 +19,20 @@ export function announcementsFor(classId) {
 export async function postAnnouncement({ classId, text, createdBy }) {
   const body = String(text || '').trim();
   if (!body) throw fail('Write an announcement first.');
-  const item = {
-    id: uid('ann'),
-    classId,
-    createdBy,
-    text: body,
-    createdAt: new Date().toISOString(),
-  };
-  await write('announcements', [...read('announcements', []), item]);
+
+  const item = await apiRequest('/announcements', {
+    method: 'POST',
+    body: { classId, text: body },
+  });
+  await write('announcements', [item, ...read('announcements', [])]);
   return item;
 }
 
-/** Only the author (or the class professor) may delete an announcement. */
+/** Only the author (or the class faculty) may delete an announcement. */
 export async function deleteAnnouncement(announcementId, requester) {
-  const items = read('announcements', []);
-  const item = items.find((a) => a.id === announcementId);
-  if (!item) return;
-  if (item.createdBy !== requester.id) throw fail('You can only delete your own posts.');
-  await write('announcements', items.filter((a) => a.id !== announcementId));
+  await apiRequest(`/announcements/${announcementId}`, { method: 'DELETE' });
+  await write(
+    'announcements',
+    read('announcements', []).filter((a) => a.id !== announcementId),
+  );
 }
